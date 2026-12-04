@@ -1,4 +1,17 @@
-# Word Scramble 1.0.1
+# Word Scramble 1.0.2
+
+Word Scramble is the Jibo version of the CrossQuest Adventures minigame by Social Play Systems, LLC.
+
+## 5x1 (BEam 3.2.1 or newer)
+
+Install `word-scramble.zip` from this release.
+
+- A finished run records the real elapsed time, not the last tenth-of-a-second tick.
+- Ten rounds share one 60 second clock. A wrong word does not end the run.
+- Best rounds and the fastest full clear stay on the robot. Nothing is sent off the robot.
+- No permissions. Requires BEam 3.2.1, the version this skill was tested on.
+
+## 1.0.1
 
 Word Scramble is the Jibo version of the CrossQuest Adventures minigame by Social Play Systems, LLC.
 
