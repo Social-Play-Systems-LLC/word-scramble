@@ -13,7 +13,9 @@ runs out.
 4. A wrong word does not end the run. The letters come back and you try
    that round again while the clock keeps going.
 5. **Undo** takes the last letter back. Clear all ten rounds to win.
-   Swipe down or tap **Exit** to leave. **Again** starts a new clock.
+   Tap **Exit** for a thank-you screen and a code for SocialPlaySystems.com,
+   then tap **Exit** again to leave. Swipe down leaves right away.
+   **Again** starts a new clock.
 
 Your best rounds, and your fastest time when you clear all ten, stay on
 the robot. Nothing else is saved.

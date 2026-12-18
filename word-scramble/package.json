@@ -1,11 +1,11 @@
 {
   "name": "@be/word-scramble",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Word Scramble: tap the mixed letters in order. Ten rounds, one 60 second clock.",
   "main": "index.js",
   "config": { "standalone": true },
   "jibo": { "main": "index.html", "type": "asset-pack", "display-name": "word-scramble", "prompt": "Word Scramble" },
   "engines": { "node": ">=6.0" },
   "syncDependencies": ["jibo", "@be/be-framework"],
-  "files": ["index.html", "index.js", "screen.js", "game.js"]
+  "files": ["index.html", "index.js", "screen.js", "game.js", "thanks.js"]
 }

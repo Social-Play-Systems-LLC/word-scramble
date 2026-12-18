@@ -5,6 +5,7 @@
  */
 var timers = require('timers');
 var Game = require('./game');
+var drawThanks = require('./thanks');
 
 var TILE = 112;
 var GAP = 16;
@@ -23,6 +24,8 @@ module.exports = function createWordScrambleSkill(env) {
             this.generation = 0;
             this.closing = null;
             this.leaving = false;
+            this.thanks = false;
+            this.thanksTimer = null;
             this.unlisten = [];
             this.tickTimer = null;
             this.tileLayer = null;
@@ -262,6 +265,7 @@ module.exports = function createWordScrambleSkill(env) {
                 return;
             }
             this.leaving = false;
+            this.thanks = false;
             this.loadBests();
             this.newRun();
             var self = this;
@@ -311,7 +315,14 @@ module.exports = function createWordScrambleSkill(env) {
                     label('status', '', 640, 40, 28, '#B2EBF2', 1200),
                     label('clue', '', 640, 118, 32, '#FFF8E1', 1160),
                     label('answer', '', 640, 210, 54, '#FFD54F', 1100),
-                    label('message', 'Tap the letters in order.', 640, 500, 28, '#C5E1A5', 1100)
+                    label('message', 'Tap the letters in order.', 640, 500, 28, '#C5E1A5', 1100),
+                    label('logo1', '', 286, 900, 34, '#FFFFFF', 400),
+                    label('logo2', '', 286, 900, 34, '#FFFFFF', 400),
+                    label('thanksTitle', '', 900, 900, 34, '#FFFFFF', 520),
+                    label('thanksBody', '', 900, 900, 24, '#E8F1FA', 520),
+                    label('thanksUrl', '', 900, 900, 26, '#7FD4FF', 520),
+                    label('thanksCopy', '', 620, 900, 20, '#C5D0DC', 760),
+                    label('thanksHint', '', 1070, 900, 18, '#FFE082', 260)
                 ].concat(tiles, [
                     button('undo', 70, 600, 280, 76, function () { self.undo(); }),
                     label('undoLabel', 'Undo', 210, 638, 32, '#FFFFFF', 260),
@@ -321,7 +332,7 @@ module.exports = function createWordScrambleSkill(env) {
                         self.showRound();
                     }),
                     label('againLabel', 'Again', 640, 638, 32, '#FFFFFF', 260),
-                    button('exit', 930, 600, 280, 76, function () { self.leave(); }),
+                    button('exit', 930, 600, 280, 76, function () { self.showThanks(); }),
                     label('exitLabel', 'Exit', 1070, 638, 32, '#FFFFFF', 260)
                 ])
             });
@@ -374,7 +385,66 @@ module.exports = function createWordScrambleSkill(env) {
             });
         }
 
+        showThanks() {
+            if (this.thanks) {
+                this.leave();
+                return;
+            }
+            if (!this.view || this.leaving || this.closing) return;
+            this.thanks = true;
+            this.clockOn = false;
+            this.paintThanks();
+            this.fillThanks();
+            this.say('Thank you for playing.');
+            var self = this;
+            this.thanksTimer = timers.setTimeout(function () { self.leave(); }, 20000);
+        }
+
+        paintThanks() {
+            var PIXI = global.PIXI;
+            if (!PIXI || !this.view || !this.view.stage || this.thanksLayer) return;
+            var layer = new PIXI.Graphics();
+            drawThanks(layer);
+            layer.interactive = true;
+            if (PIXI.Rectangle) layer.hitArea = new PIXI.Rectangle(0, 0, 1280, 720);
+            this.view.stage.addChild(layer);
+            this.thanksLayer = layer;
+        }
+
+        fillThanks() {
+            var hide = ['status', 'clue', 'answer', 'message', 'undoLabel', 'againLabel'];
+            var i;
+            for (i = 0; i < hide.length; i++) this.setLabel(hide[i], '');
+            for (i = 0; i < Game.MAX_LETTERS; i++) {
+                this.setLabel('tile' + i + 'Label', '');
+                this.setPos('tile' + i, -400, 900);
+                this.setPos('tile' + i + 'Label', -400, 900);
+            }
+            this.setPos('undo', 70, 900);
+            this.setPos('undoLabel', 210, 900);
+            this.setPos('again', 500, 900);
+            this.setPos('againLabel', 640, 900);
+            this.setLabel('logo1', 'SOCIAL PLAY');
+            this.setLabel('logo2', 'SYSTEMS');
+            this.setLabel('thanksTitle', 'Thank you for playing!');
+            this.setLabel('thanksBody', 'See more of our games at');
+            this.setLabel('thanksUrl', 'SocialPlaySystems.com');
+            this.setLabel('thanksCopy', '(c) 2026 Social Play Systems, LLC. All rights reserved.');
+            this.setLabel('thanksHint', 'Tap Exit to leave');
+            this.setPos('logo1', 286, 196);
+            this.setPos('logo2', 286, 242);
+            this.setPos('thanksTitle', 900, 118);
+            this.setPos('thanksBody', 900, 168);
+            this.setPos('thanksUrl', 900, 500);
+            this.setPos('thanksCopy', 620, 568);
+            this.setPos('thanksHint', 1070, 590);
+        }
+
         leave() {
+            if (this.thanksTimer) {
+                timers.clearTimeout(this.thanksTimer);
+                this.thanksTimer = null;
+            }
             if (!this.view || this.leaving || this.closing) return;
             this.leaving = true;
             this.ready = false;
