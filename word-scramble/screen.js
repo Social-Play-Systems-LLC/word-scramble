@@ -90,11 +90,10 @@ module.exports = function createWordScrambleSkill(env) {
             if (typeof c.setTargetPosition === 'function') c.setTargetPosition(x, y, true);
         }
 
-        showPart(id, x, y, on) {
-            this.setPos(id, x, y);
+        setFill(id, color) {
             if (!this.view) return;
             var c = this.view.getComponentById(id);
-            if (c && c.display) c.display.visible = on;
+            if (c && c.style && c.style.fill !== color) c.style.fill = color;
         }
 
         slotX(index, count) {
@@ -373,16 +372,9 @@ module.exports = function createWordScrambleSkill(env) {
                 if (self.generation !== generation || self.view !== view || self.leaving) return;
                 var PIXI = global.PIXI;
                 if (!PIXI) return;
-                var bg = new PIXI.Graphics();
-                bg.beginFill(0x123044);
-                bg.drawRect(0, 0, 1280, 720);
-                bg.endFill();
-                view.stage.addChildAt(bg, 0);
-                var bar = new PIXI.Graphics();
-                bar.beginFill(0x1B4660);
-                bar.drawRoundedRect(240, 172, 800, 76, 18);
-                bar.endFill();
-                view.stage.addChildAt(bar, 1);
+                self.world = new PIXI.Graphics();
+                view.stage.addChildAt(self.world, 0);
+                self.paintBoard();
                 ['undo', 'again', 'exit'].forEach(function (id, i) {
                     var paint = new PIXI.Graphics();
                     var color = 0x607D8B;
@@ -413,20 +405,25 @@ module.exports = function createWordScrambleSkill(env) {
             this.thanksTimer = timers.setTimeout(function () { self.leave(); }, 20000);
         }
 
+        paintBoard() {
+            var g = this.world;
+            if (!g) return;
+            if (typeof g.clear === 'function') g.clear();
+            if (g.lineStyle) g.lineStyle(0, 0, 0);
+            g.beginFill(0x123044);
+            g.drawRect(0, 0, 1280, 720);
+            g.endFill();
+            g.beginFill(0x1B4660);
+            g.drawRoundedRect(240, 172, 800, 76, 18);
+            g.endFill();
+        }
+
         paintThanks() {
-            var PIXI = global.PIXI;
-            if (!PIXI || !this.view || !this.view.stage) return;
-            if (!this.thanksLayer) {
-                this.thanksLayer = new PIXI.Graphics();
-                this.view.stage.addChild(this.thanksLayer);
-            }
-            var g = this.thanksLayer;
+            var g = this.world;
+            if (!g) return;
             if (typeof g.clear === 'function') g.clear();
             if (g.lineStyle) g.lineStyle(0, 0, 0);
             drawThanks(g);
-            if (this.view.stage.setChildIndex && this.view.stage.children) {
-                this.view.stage.setChildIndex(g, this.view.stage.children.length - 1);
-            }
         }
 
         fillThanks() {
@@ -434,33 +431,40 @@ module.exports = function createWordScrambleSkill(env) {
             var i;
             for (i = 0; i < hide.length; i++) {
                 this.setLabel(hide[i], '');
-                this.showPart(hide[i], 640, 900, false);
+                this.setPos(hide[i], 640, 900);
             }
             for (i = 0; i < Game.MAX_LETTERS; i++) {
                 this.setLabel('tile' + i + 'Label', '');
-                this.showPart('tile' + i, -400, 900, false);
-                this.showPart('tile' + i + 'Label', -400, 900, false);
+                this.setPos('tile' + i, -400, 900);
+                this.setPos('tile' + i + 'Label', -400, 900);
             }
-            this.showPart('undo', 70, 900, false);
-            this.showPart('undoLabel', 210, 900, false);
-            this.showPart('again', 500, 900, false);
-            this.showPart('againLabel', 640, 900, false);
-            this.showPart('exit', 930, 600, true);
-            this.showPart('exitLabel', 1070, 638, true);
+            this.setPos('undo', 70, 900);
+            this.setPos('undoLabel', 210, 900);
+            this.setPos('again', 500, 900);
+            this.setPos('againLabel', 640, 900);
+            this.setPos('exit', 930, 600);
+            this.setPos('exitLabel', 1070, 638);
             this.setLabel('logo1', 'SOCIAL PLAY');
             this.setLabel('logo2', 'SYSTEMS');
+            this.setFill('logo1', '#FFFFFF');
+            this.setFill('logo2', '#FFFFFF');
             this.setLabel('thanksTitle', 'Thank you for playing!');
             this.setLabel('thanksBody', 'See more of our games at');
             this.setLabel('thanksUrl', 'SocialPlaySystems.com');
             this.setLabel('thanksCopy', '(c) 2026 Social Play Systems, LLC. All rights reserved.');
             this.setLabel('thanksHint', 'Tap Exit to leave');
-            this.showPart('logo1', 286, 196, true);
-            this.showPart('logo2', 286, 242, true);
-            this.showPart('thanksTitle', 900, 118, true);
-            this.showPart('thanksBody', 900, 168, true);
-            this.showPart('thanksUrl', 900, 500, true);
-            this.showPart('thanksCopy', 620, 568, true);
-            this.showPart('thanksHint', 1070, 590, true);
+            this.setFill('thanksTitle', '#FFFFFF');
+            this.setFill('thanksBody', '#E8F1FA');
+            this.setFill('thanksUrl', '#7FD4FF');
+            this.setFill('thanksCopy', '#C5D0DC');
+            this.setFill('thanksHint', '#FFE082');
+            this.setPos('logo1', 286, 196);
+            this.setPos('logo2', 286, 242);
+            this.setPos('thanksTitle', 900, 118);
+            this.setPos('thanksBody', 900, 168);
+            this.setPos('thanksUrl', 900, 500);
+            this.setPos('thanksCopy', 620, 568);
+            this.setPos('thanksHint', 1070, 590);
         }
 
         leave() {
