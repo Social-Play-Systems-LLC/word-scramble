@@ -1,6 +1,6 @@
 {
   "name": "@be/word-scramble",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Word Scramble: tap the mixed letters in order. Ten rounds, one 60 second clock.",
   "main": "index.js",
   "config": { "standalone": true },
