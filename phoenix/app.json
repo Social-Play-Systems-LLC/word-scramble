@@ -1,0 +1,22 @@
+{
+  "appId": "app-c30d657f-c532-479c-a124-7af347101dc6",
+  "name": "@local/word-scramble-2b9b7d15-9b14-4418-a1da-342b8dd40b5b",
+  "version": "1.0.5",
+  "minFirmware": "13.7.1",
+  "hostAbi": 1,
+  "entry": "entry.js",
+  "permissions": [
+    "display",
+    "speech"
+  ],
+  "optionalPermissions": [],
+  "launchNames": [],
+  "skills": [
+    "@local/word-scramble-2b9b7d15-9b14-4418-a1da-342b8dd40b5b"
+  ],
+  "plugins": [],
+  "menuEntries": [
+    "Word Scramble"
+  ],
+  "incomingPorts": []
+}
